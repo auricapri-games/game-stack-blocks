@@ -38,6 +38,7 @@ class _GameplayScreenState extends State<GameplayScreen> {
 
   Timer? _ticker;
   bool _paused = false;
+  bool _hasInteracted = false;
 
   @override
   void initState() {
@@ -66,6 +67,9 @@ class _GameplayScreenState extends State<GameplayScreen> {
   Future<void> _onTap() async {
     final before = _state.value;
     if (before.isOver) return;
+    if (!_hasInteracted) {
+      setState(() => _hasInteracted = true);
+    }
     final after = _rules.applyMove(before, StackMove.drop);
     _state.value = after;
     if (after.isOver) {
@@ -135,17 +139,23 @@ class _GameplayScreenState extends State<GameplayScreen> {
                     ],
                   ),
                 ),
-                const Positioned(
+                Positioned(
                   bottom: 24,
                   left: 0,
                   right: 0,
-                  child: Center(
-                    child: Text(
-                      'Toque na tela para soltar',
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                  child: IgnorePointer(
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 250),
+                      opacity: _hasInteracted ? 0 : 1,
+                      child: const Center(
+                        child: Text(
+                          'Toque na tela para soltar',
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                   ),
